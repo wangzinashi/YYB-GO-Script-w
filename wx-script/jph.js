@@ -2,7 +2,7 @@
 君品荟签到
 
 变量：
-  YYB_SERVER    YYB-Go-Enhanced 地址@账号标识，多账号一行一个，必须配置
+  YYB_SERVER_JPH    YYB-Go-Enhanced 地址@账号标识，多账号一行一个，必须配置
   YYB_API_KEY / YYB_PROTOCOL_TOKEN  可选，启用协议鉴权时配置
                 示例：yyb-go:8000@openid
   cron: 57 10,13 * * *
@@ -29,7 +29,7 @@ const Notify = !['0', 'false', 'off', 'no'].includes(String(($.isNode() ? proces
 const debug = 0; //0为关闭调试，1为打开调试,默认为0
 const WX_APPID = "wx8d41cdc44c8aeaab";
 const OCR_SERVER = (($.isNode() ? process.env.OCR_SERVER : $.getdata("OCR_SERVER")) || "http://ocr.fj.us.ci").replace(/\/$/, "");
-const YYB_SERVER = ($.isNode() ? process.env.YYB_SERVER : $.getdata("YYB_SERVER")) || "";
+const YYB_SERVER_JPH = ($.isNode() ? process.env.YYB_SERVER_JPH : $.getdata("YYB_SERVER_JPH")) || "";
 let xjhd = '';
 let xjhdArr = [];
 let data = '';
@@ -167,7 +167,7 @@ async function get_code(hd) {
     xj_code = '';
     const { server, ref } = parseYybGoEntry(hd);
     if (!server || !ref) {
-        log(`❌ YYB_SERVER 格式错误，应为 地址@账号标识`);
+        log(`❌ YYB_SERVER_JPH 格式错误，应为 地址@账号标识`);
         return false;
     }
     try {
@@ -423,18 +423,18 @@ function $await(ms) {
 
 // 环境处理
 async function Envs() {
-    if (!YYB_SERVER.trim()) {
-        log(`未填写变量 YYB_SERVER，格式：地址@账号标识，多账号一行一个`);
+    if (!YYB_SERVER_JPH.trim()) {
+        log(`未填写变量 YYB_SERVER_JPH，格式：地址@账号标识，多账号一行一个`);
         return false;
     }
-    xjhdArr = YYB_SERVER.split(/\r?\n/).map(i => i.trim()).filter(i => {
+    xjhdArr = YYB_SERVER_JPH.split(/\r?\n/).map(i => i.trim()).filter(i => {
         if (!i) return false;
         const parsed = parseYybGoEntry(i);
-        if (!parsed.server || !parsed.ref) log(`跳过无效 YYB_SERVER 配置：${i}`);
+        if (!parsed.server || !parsed.ref) log(`跳过无效 YYB_SERVER_JPH 配置：${i}`);
         return parsed.server && parsed.ref;
     });
     if (!xjhdArr.length) {
-        log(`YYB_SERVER 中没有有效账号`);
+        log(`YYB_SERVER_JPH 中没有有效账号`);
         return false;
     }
     return true;

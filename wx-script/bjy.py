@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# YYB-Go-Enhanced 适配说明：配置多行 YYB_SERVER=地址@账号标识；通知使用青龙 notify.py。
+# YYB-Go-Enhanced 适配说明：配置多行 YYB_SERVER_BJY=地址@账号标识；通知使用青龙 notify.py。
 # -*- coding: utf-8 -*-
 
 # ==========================================================
@@ -26,9 +26,9 @@
   9. 品赞代理，业务请求优先代理，失败直连兜底
 
 环境变量：
-  YYB_SERVER        YYB-Go-Enhanced 路由，每行：地址@账号标识
+  YYB_SERVER_BJY        YYB-Go-Enhanced 路由，每行：地址@账号标识
   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
-  账号直接来自 YYB_SERVER；无需配置 WX_ID
+  账号直接来自 YYB_SERVER_BJY；无需配置 WX_ID
   PLUSPLUS_TOKEN    PushPlus token，可选
   PROXY_API         品赞代理提取 API，可选
   PROXY_TYPE        http / socks5，默认 http
@@ -62,21 +62,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # ===== YYB-Go-Enhanced + QingLong standalone adapter =====
 def _yyb_routes():
     routes = []
-    for number, line in enumerate(os.getenv("YYB_SERVER", "").splitlines(), 1):
+    for number, line in enumerate(os.getenv("YYB_SERVER_BJY", "").splitlines(), 1):
         line = line.strip()
         if not line:
             continue
         if "@" not in line:
-            raise RuntimeError(f"YYB_SERVER 第 {number} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_BJY 第 {number} 行格式错误，应为 地址@账号标识")
         server, ref = line.rsplit("@", 1)
         if not server.strip() or not ref.strip():
-            raise RuntimeError(f"YYB_SERVER 第 {number} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_BJY 第 {number} 行格式错误，应为 地址@账号标识")
         server = server.strip().rstrip("/")
         if not server.lower().startswith(("http://", "https://")):
             server = "http://" + server
         routes.append({"server": server, "ref": ref.strip()})
     if not routes:
-        raise RuntimeError("未配置 YYB_SERVER（每行：地址@账号标识）")
+        raise RuntimeError("未配置 YYB_SERVER_BJY（每行：地址@账号标识）")
     return routes
 
 
@@ -98,7 +98,7 @@ def _yyb_route(identifier):
         return routes[int(wanted) - 1]
     if len(routes) == 1:
         return routes[0]
-    raise RuntimeError(f"YYB_SERVER 中找不到账号标识：{wanted or '(空)'}")
+    raise RuntimeError(f"YYB_SERVER_BJY 中找不到账号标识：{wanted or '(空)'}")
 
 
 def _yyb_call(endpoint, app_id, identifier):
@@ -1290,10 +1290,10 @@ def main() -> None:
     log_title()
 
     if not SERVERS:
-        print("❌ 未从 yyb_go 获取到存活账号，请确认 YYB_SERVER 已配置且服务内有在线账号")
+        print("❌ 未从 yyb_go 获取到存活账号，请确认 YYB_SERVER_BJY 已配置且服务内有在线账号")
         send_pushplus(
             "♻️ 白鲸鱼旧衣服回收任务失败",
-            "未从 yyb_go 获取到存活账号，请确认 YYB_SERVER 已配置且服务内有在线账号",
+            "未从 yyb_go 获取到存活账号，请确认 YYB_SERVER_BJY 已配置且服务内有在线账号",
         )
         return
 

@@ -4,7 +4,7 @@
 name: 微信支付提现笔笔省
 入口: 微信小程序 (https://a.c1ns.cn/X3ucP)
 功能: 领券、查询
-变量: YYB_SERVER (YYB-Go-Enhanced地址@账号ref，多个账号换行分割)
+变量: YYB_SERVER_TXBBS (YYB-Go-Enhanced地址@账号ref，多个账号换行分割)
         YYB_API_KEY / YYB_PROTOCOL_TOKEN (YYB-Go-Enhanced 开启协议鉴权时填写，二选一)
         PROXY_API_URL (代理api，返回一条txt文本，内容为代理ip:端口)
 定时: 一天两次
@@ -180,9 +180,9 @@ class AutoTask:
         :return: 环境变量字符串
         """
         try:
-            yyb_server = os.getenv("YYB_SERVER", "").strip()
+            yyb_server = os.getenv("YYB_SERVER_TXBBS", "").strip()
             if not yyb_server:
-                self.log("[检查环境变量] 没有找到YYB_SERVER；格式：地址@账号ref，多账号换行", level="error")
+                self.log("[检查环境变量] 没有找到YYB_SERVER_TXBBS；格式：地址@账号ref，多账号换行", level="error")
                 return None
             for entry in yyb_server.splitlines():
                 entry = entry.strip()

@@ -6,7 +6,7 @@
 """
 JLC 小程序签到脚本（青龙面板版 / 多账号 / 推送 / 查询豆豆总数）
 【环境变量】
-- YYB_SERVER: YYB-Go-Enhanced 账号配置，格式：server:port@ref，多账号换行
+- YYB_SERVER_JLC: YYB-Go-Enhanced 账号配置，格式：server:port@ref，多账号换行
 - YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
 - JLC: 可选，仅运行指定 ref，格式：ref#备注，多账号用换行或 & 分隔
 - JLC_AUTH: 可选手动凭据，格式：token#secret，多账号用换行或 & 分隔
@@ -108,9 +108,9 @@ def mask_token(token):
 
 # ===================== 登录相关 =====================
 def _yyb_entries() -> List[Tuple[str, str]]:
-    """解析 YYB_SERVER，每行格式为 server:port@ref。"""
+    """解析 YYB_SERVER_JLC，每行格式为 server:port@ref。"""
     entries: List[Tuple[str, str]] = []
-    for line in os.getenv("YYB_SERVER", "").splitlines():
+    for line in os.getenv("YYB_SERVER_JLC", "").splitlines():
         value = line.strip()
         if not value or "@" not in value:
             continue
@@ -125,7 +125,7 @@ def _yyb_entries() -> List[Tuple[str, str]]:
 
 
 def _install_yyb_account_view() -> None:
-    """未显式配置 JLC/WX_ID 时，让原账号循环读取 YYB_SERVER 中的 ref。"""
+    """未显式配置 JLC/WX_ID 时，让原账号循环读取 YYB_SERVER_JLC 中的 ref。"""
     if os.getenv("JLC") or os.getenv("WX_ID"):
         return
     refs = [ref for _, ref in _yyb_entries()]
@@ -136,14 +136,14 @@ def _install_yyb_account_view() -> None:
 def _select_yyb_account(identifier: str) -> Tuple[str, str]:
     entries = _yyb_entries()
     if not entries:
-        raise RuntimeError("未配置 YYB_SERVER，格式：地址@账号ref，多账号换行")
+        raise RuntimeError("未配置 YYB_SERVER_JLC，格式：地址@账号ref，多账号换行")
     raw = str(identifier or "").split("#", 1)[0].strip()
     for server, ref in entries:
         if raw in (ref, f"{server}@{ref}"):
             return server, ref
     if len(entries) == 1:
         return entries[0]
-    raise RuntimeError(f"YYB_SERVER 中找不到账号ref：{raw}")
+    raise RuntimeError(f"YYB_SERVER_JLC 中找不到账号ref：{raw}")
 
 
 def get_wx_code(account_id):

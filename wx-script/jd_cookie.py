@@ -9,7 +9,7 @@ version: 2.4.6
 把jd Cookie 写入青龙环境变量；默认写本地变量，配置远程青龙后自动写远程。
 
 青龙环境变量（非空环境变量优先于下方 CONFIG_*）：
-  YYB_SERVER          必填，服务地址@微信账号标识，多账号每行一条，可在末尾加 #备注
+  YYB_SERVER_JD_COOKIE          必填，服务地址@微信账号标识，多账号每行一条，可在末尾加 #备注
                       例：http://yyb-go:8000@1；仅填服务地址则从 /accounts 读取账号
   JD_ACCOUNTS_JSON    可选，显式账号数组；优先于 CONFIG_ACCOUNTS 和 YYB 行内账号
                       例：[{"ref":"1","remark":"账号一"},{"ref":"2"}]
@@ -78,12 +78,12 @@ CONFIG_JD_COOKIE_MODE = "pt"
 CONFIG_JD_APPID = "wx91d27dbf599dff74"
 CONFIG_QL_COOKIE_ENV_NAME = "JD_COOKIE"  # 本地/远程通用变量名
 CONFIG_QL_DB_PATH = ""  # 留空自动寻找青龙 DB；仅本地模式使用
-CONFIG_YYB_SERVER = ""  # 一般通过青龙共享 YYB_SERVER 配置
+CONFIG_YYB_SERVER_JD_COOKIE = ""  # 一般通过青龙共享 YYB_SERVER_JD_COOKIE 配置
 CONFIG_JD_SHOW_CK = "0"  # 仅获取模式下设 1 才打印完整 CK；默认只显示结果
 
 # ========== 账号配置（可直接在这里修改） ==========
 #
-# 留空 []：自动读取 YYB_SERVER 的 /accounts，只处理已经扫码保存的账号。
+# 留空 []：自动读取 YYB_SERVER_JD_COOKIE 的 /accounts，只处理已经扫码保存的账号。
 # 手动指定示例：
 # CONFIG_ACCOUNTS = [
 #     {"name": "京东账号1", "ref": "3"},
@@ -103,14 +103,14 @@ def _env(name: str, default: str = "") -> str:
 
 
 JD_APPID = _env("JD_APPID", CONFIG_JD_APPID)
-YYB_RAW = _env("YYB_SERVER", CONFIG_YYB_SERVER)
+YYB_RAW = _env("YYB_SERVER_JD_COOKIE", CONFIG_YYB_SERVER_JD_COOKIE)
 YYB_LINES = [line.strip() for line in YYB_RAW.splitlines() if line.strip()]
-YYB_SERVER = (YYB_LINES[0].split("@", 1)[0] if YYB_LINES else "").rstrip("/")
-if YYB_SERVER and not YYB_SERVER.startswith("http"):
-    YYB_SERVER = "http://" + YYB_SERVER
-# 多行 YYB_SERVER（地址@ref）取第一行纯地址作为 base URL
-if YYB_SERVER and '@' in YYB_SERVER.splitlines()[0]:
-    YYB_SERVER = YYB_SERVER.splitlines()[0][:YYB_SERVER.splitlines()[0].index('@')].rstrip('/')
+YYB_SERVER_JD_COOKIE = (YYB_LINES[0].split("@", 1)[0] if YYB_LINES else "").rstrip("/")
+if YYB_SERVER_JD_COOKIE and not YYB_SERVER_JD_COOKIE.startswith("http"):
+    YYB_SERVER_JD_COOKIE = "http://" + YYB_SERVER_JD_COOKIE
+# 多行 YYB_SERVER_JD_COOKIE（地址@ref）取第一行纯地址作为 base URL
+if YYB_SERVER_JD_COOKIE and '@' in YYB_SERVER_JD_COOKIE.splitlines()[0]:
+    YYB_SERVER_JD_COOKIE = YYB_SERVER_JD_COOKIE.splitlines()[0][:YYB_SERVER_JD_COOKIE.splitlines()[0].index('@')].rstrip('/')
 QL_URL = _env("QL_URL", CONFIG_QL_URL).rstrip("/")
 QL_CLIENT_ID = _env("QL_CLIENT_ID", CONFIG_QL_CLIENT_ID)
 QL_CLIENT_SECRET = _env("QL_CLIENT_SECRET", CONFIG_QL_CLIENT_SECRET)
@@ -352,7 +352,7 @@ def normalize_accounts(values: Any, source_name: str) -> List[Dict[str, str]]:
                 ).strip(),
                 "ref": ref,
                 "remark": str(item.get("remark") or "").strip(),
-                "server": str(item.get("server") or YYB_SERVER).strip().rstrip("/"),
+                "server": str(item.get("server") or YYB_SERVER_JD_COOKIE).strip().rstrip("/"),
             }
         )
     if not accounts:
@@ -361,14 +361,14 @@ def normalize_accounts(values: Any, source_name: str) -> List[Dict[str, str]]:
 
 
 def load_service_accounts() -> List[Dict[str, str]]:
-    """自动读取 YYB_SERVER 已扫码保存的账号。"""
-    payload = request_json("GET", f"{YYB_SERVER}/accounts", headers=yyb_headers())
+    """自动读取 YYB_SERVER_JD_COOKIE 已扫码保存的账号。"""
+    payload = request_json("GET", f"{YYB_SERVER_JD_COOKIE}/accounts", headers=yyb_headers())
     values: Any = payload.get("value") if isinstance(payload, dict) else None
     if values is None and isinstance(payload, dict):
         values = payload.get("data")
     if isinstance(values, dict):
         values = values.get("data") or values.get("list") or values.get("items")
-    return normalize_accounts(values, "YYB_SERVER /accounts")
+    return normalize_accounts(values, "YYB_SERVER_JD_COOKIE /accounts")
 
 
 # ==================== 账号读取与 YYB 协议 ====================
@@ -383,16 +383,16 @@ def parse_yyb_go_env() -> List[Dict[str, str]]:
     for index, value in enumerate(YYB_LINES, 1):
         if "@" not in value:
             if len(YYB_LINES) > 1:
-                raise RuntimeError(f"YYB_SERVER 第 {index} 行缺少 @账号标识")
+                raise RuntimeError(f"YYB_SERVER_JD_COOKIE 第 {index} 行缺少 @账号标识")
             return []  # 仅填服务地址：后续从 /accounts 获取账号。
         server, ref = value.split("@", 1)
         ref, _, remark = ref.partition("#")
         server = server.strip().rstrip("/")
         if "://" not in server:
             server = "http://" + server
-        validate_url("YYB_SERVER", server)
+        validate_url("YYB_SERVER_JD_COOKIE", server)
         if not ref.strip():
-            raise RuntimeError(f"YYB_SERVER 第 {index} 行账号标识为空")
+            raise RuntimeError(f"YYB_SERVER_JD_COOKIE 第 {index} 行账号标识为空")
         accounts.append({"name": f"账号{index}", "ref": ref.strip(),
                          "remark": remark.strip(), "server": server})
     return accounts
@@ -412,7 +412,7 @@ def load_accounts() -> List[Dict[str, str]]:
     else:
         accounts = parse_yyb_go_env() or load_service_accounts()
     for account in accounts:
-        server = account.get("server") or YYB_SERVER
+        server = account.get("server") or YYB_SERVER_JD_COOKIE
         if "://" not in server:
             server = "http://" + server
         validate_url("账号 YYB 地址", server)
@@ -427,7 +427,7 @@ def get_yyb_code(
     request_app_id = str(app_id or JD_APPID).strip()
     payload = request_json(
         "POST",
-        f"{account.get('server') or YYB_SERVER}/wxapp/getCode",
+        f"{account.get('server') or YYB_SERVER_JD_COOKIE}/wxapp/getCode",
         headers=yyb_headers(),
         data={"ref": account["ref"], "app_id": request_app_id},
     )
@@ -445,7 +445,7 @@ def get_yyb_code(
 def get_yyb_user_info(account: Dict[str, str]) -> Dict[str, str]:
     payload = request_json(
         "POST",
-        f"{account.get('server') or YYB_SERVER}/wxapp/operateWxData",
+        f"{account.get('server') or YYB_SERVER_JD_COOKIE}/wxapp/operateWxData",
         headers=yyb_headers(),
         data={
             "ref": account["ref"],
@@ -942,7 +942,7 @@ def validate_url(name: str, value: str) -> None:
 
 def validate_config(mode: str) -> None:
     """先校验公共登录配置；目标配置只在实际写入的分支校验。"""
-    validate_url("YYB_SERVER", YYB_SERVER)
+    validate_url("YYB_SERVER_JD_COOKIE", YYB_SERVER_JD_COOKIE)
     if LOGIN_MODE not in {"auto", "code", "full"}:
         raise RuntimeError("JD_LOGIN_MODE 只能是 auto、code 或 full")
     if COOKIE_MODE not in {"pt", "all"}:

@@ -5,12 +5,12 @@
  * cron: 39 9,16 * * *
  *
  * 流程：
- * YYB_SERVER -> /wxapp/getCode -> /v2/user/exchange -> ticket -> /v2/user/signin -> Authorization
+ * YYB_SERVER_CW -> /wxapp/getCode -> /v2/user/exchange -> ticket -> /v2/user/signin -> Authorization
  * -> 固定5个任务：/userScoreStatusInfo + /v1/complete-task/{taskCode}
  * -> 额外签到（兑吧连续签到）：index-nav(register) -> duiba-nologin -> autoLogin -> doSign
  *
  * 环境变量：
- * - YYB_SERVER              必填；YYB-Go-Enhanced地址@账号标识，多账号每行一条
+ * - YYB_SERVER_CW              必填；YYB-Go-Enhanced地址@账号标识，多账号每行一条
  * - YYB_API_KEY / YYB_PROTOCOL_TOKEN  可选，启用协议鉴权时配置
 * - CHUANGW_APPID           默认 wxff438d3c60c63fb6
  * - CHUANGW_APP_PATH        默认 /pages/login/login
@@ -77,14 +77,14 @@ function parseAccounts(raw) {
     if (!value) return;
     const at = value.lastIndexOf('@');
     if (at <= 0 || at === value.length - 1) {
-      throw new Error(`YYB_SERVER第${index + 1}行格式错误，应为 地址@账号标识`);
+      throw new Error(`YYB_SERVER_CW第${index + 1}行格式错误，应为 地址@账号标识`);
     }
     const server = normalizeServer(value.slice(0, at));
     const refPart = value.slice(at + 1).trim();
     const hash = refPart.indexOf('#');
     const ref = (hash >= 0 ? refPart.slice(0, hash) : refPart).trim();
     const note = (hash >= 0 ? refPart.slice(hash + 1) : '').trim();
-    if (!server || !ref) throw new Error(`YYB_SERVER第${index + 1}行地址或账号标识为空`);
+    if (!server || !ref) throw new Error(`YYB_SERVER_CW第${index + 1}行地址或账号标识为空`);
     accounts.push({ server, ref, note });
   });
   return accounts;
@@ -869,9 +869,9 @@ sys.exit(2)
 }
 
 (async () => {
-  const raw = process.env.YYB_SERVER || '';
+  const raw = process.env.YYB_SERVER_CW || '';
   if (!raw.trim()) {
-    console.log('未设置环境变量 YYB_SERVER；格式：YYB-Go-Enhanced地址@账号标识，多账号每行一条');
+    console.log('未设置环境变量 YYB_SERVER_CW；格式：YYB-Go-Enhanced地址@账号标识，多账号每行一条');
     process.exitCode = 1;
     return;
   }

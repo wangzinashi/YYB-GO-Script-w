@@ -2,7 +2,7 @@
 name: 飞猪签到
 入口: 飞猪微信小程序
 功能: 里程签到、现金红包签到、余额满20元提醒手动提现
-变量: YYB_SERVER (YYB-Go-Enhanced 地址@微信账号标识，多账号换行分隔)
+变量: YYB_SERVER_FZQD (YYB-Go-Enhanced 地址@微信账号标识，多账号换行分隔)
 变量: YYB_API_KEY / YYB_PROTOCOL_TOKEN: 启用协议鉴权时配置，二选一
 定时: 每天一次
 cron: 16 8 * * *
@@ -52,20 +52,20 @@ class FliggyTask:
         self.logs.append(message)
 
     def accounts(self) -> Iterator[Tuple[str, str]]:
-        raw_value = os.getenv("YYB_SERVER", "")
+        raw_value = os.getenv("YYB_SERVER_FZQD", "")
         if not raw_value.strip():
-            self.log("❌ 未配置 YYB_SERVER，格式：地址@微信账号标识（多账号换行）")
+            self.log("❌ 未配置 YYB_SERVER_FZQD，格式：地址@微信账号标识（多账号换行）")
             return
         for line_no, raw in enumerate(raw_value.splitlines(), 1):
             value = raw.strip()
             if not value:
                 continue
             if "@" not in value:
-                self.log(f"❌ YYB_SERVER 第 {line_no} 行格式错误，已跳过")
+                self.log(f"❌ YYB_SERVER_FZQD 第 {line_no} 行格式错误，已跳过")
                 continue
             server, ref = value.rsplit("@", 1)
             if not server.strip() or not ref.strip():
-                self.log(f"❌ YYB_SERVER 第 {line_no} 行地址或账号标识为空，已跳过")
+                self.log(f"❌ YYB_SERVER_FZQD 第 {line_no} 行地址或账号标识为空，已跳过")
                 continue
             yield server.strip(), ref.strip()
 

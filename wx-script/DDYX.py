@@ -7,7 +7,7 @@
 铛铛一下旧衣服回收动态 code 版
 
 功能：
-  1. 多地址本地服务获取微信 code（从环境变量 YYB_SERVER 读取，换行分隔）
+  1. 多地址本地服务获取微信 code（从环境变量 YYB_SERVER_DDYX 读取，换行分隔）
   2. /wechat/login 使用 code 换 token
   3. 每日签到
   4. 抽奖
@@ -18,7 +18,7 @@
 
 环境变量：
   YYB_PROTOCOL_TOKEN     可选，YYB 开启协议鉴权时填写，兼容 YYB_API_KEY
-  YYB_SERVER             必填：wxcode服务地址，多地址换行填写
+  YYB_SERVER_DDYX             必填：wxcode服务地址，多地址换行填写
   PLUSPLUS_TOKEN    PushPlus token，可选
   PROXY_API         品赞代理提取 API，可选
   PROXY_TYPE        http / socks5，默认 http
@@ -45,17 +45,17 @@ import requests
 APP_NAME = "铛铛一下旧衣服回收小程序"
 APPID = "wxe378d2d7636c180e"
 
-# ========== 修改点：从环境变量 YYB_SERVER 读取服务地址，换行分割 ==========
+# ========== 修改点：从环境变量 YYB_SERVER_DDYX 读取服务地址，换行分割 ==========
 SERVERS = []
-env_YYB_SERVER = os.getenv("YYB_SERVER", "")
-if env_YYB_SERVER:
-    raw_lines = env_YYB_SERVER.splitlines()
+env_YYB_SERVER_DDYX = os.getenv("YYB_SERVER_DDYX", "")
+if env_YYB_SERVER_DDYX:
+    raw_lines = env_YYB_SERVER_DDYX.splitlines()
     # 去除每行首尾空格、过滤空行
     SERVERS = [line.strip() for line in raw_lines if line.strip()]
 
 # 无有效地址直接退出
 if len(SERVERS) == 0:
-    print("❌ 未配置环境变量 YYB_SERVER")
+    print("❌ 未配置环境变量 YYB_SERVER_DDYX")
     print("格式：yyb-go:8000@账号ID或OpenID，多账号换行分隔")
     exit(1)
 
@@ -321,7 +321,7 @@ def parse_yyb_go_entry(raw_value):
         return None, None
 
     if "@" not in raw_value:
-        print(f"❌ 配置错误：YYB_SERVER 格式应为 地址@微信账号标识，当前值：{raw_value}")
+        print(f"❌ 配置错误：YYB_SERVER_DDYX 格式应为 地址@微信账号标识，当前值：{raw_value}")
         return None, None
 
     server, ref = raw_value.split("@", 1)
@@ -331,7 +331,7 @@ def parse_yyb_go_entry(raw_value):
     server = server.rstrip("/")
 
     if not server or not ref:
-        print(f"❌ 配置错误：YYB_SERVER 缺少地址或微信账号标识，当前值：{raw_value}")
+        print(f"❌ 配置错误：YYB_SERVER_DDYX 缺少地址或微信账号标识，当前值：{raw_value}")
         return None, None
 
     if not server.startswith(("http://", "https://")):

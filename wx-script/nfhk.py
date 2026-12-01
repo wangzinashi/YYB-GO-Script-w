@@ -10,7 +10,7 @@ cron: 6 8 * * *
 基于 YYB-Go-Enhanced 自动取码登录，全程无需抓包。
 
 青龙环境变量：
-  YYB_SERVER           必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
+  YYB_SERVER_NFHK           必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
                        例：yyb-go:8000@1
   YYB_API_KEY          可选，也可填写 YYB_PROTOCOL_TOKEN，值为 YYB 服务端协议令牌
   NFHK_DRY_RUN         可选，=1 只查询不签到（建议首次这样试）
@@ -303,7 +303,7 @@ def headers_json() -> Dict[str, str]:
 
 
 def parse_ref_list(raw: str) -> List[Tuple[str, str]]:
-    """解析 YYB_SERVER：每行 `地址@账号ID`。"""
+    """解析 YYB_SERVER_NFHK：每行 `地址@账号ID`。"""
     out: List[Tuple[str, str]] = []
     for line in (raw or "").splitlines():
         line = line.strip()
@@ -1230,13 +1230,13 @@ def main() -> int:
     if DRY_RUN:
         log("🧪 干跑模式（NFHK_DRY_RUN=1），只查询不签到")
 
-    raw = (os.getenv("YYB_SERVER", "") or "").strip()
+    raw = (os.getenv("YYB_SERVER_NFHK", "") or "").strip()
     if not raw:
-        log("❌ 未配置环境变量 YYB_SERVER（格式：yyb-go:8000@1，多账号每行一条）")
+        log("❌ 未配置环境变量 YYB_SERVER_NFHK（格式：yyb-go:8000@1，多账号每行一条）")
         return 1
     accounts = parse_ref_list(raw)
     if not accounts:
-        log("❌ YYB_SERVER 解析后没有可用账号")
+        log("❌ YYB_SERVER_NFHK 解析后没有可用账号")
         return 1
     log(f"共 {len(accounts)} 个账号")
 

@@ -5,7 +5,7 @@
 """小米社区微信小程序签到（YYB-Go-Enhanced）
 作者：lcmovie https://github.com/lcmovie
 环境变量：
-  YYB_SERVER：每行一个 server@微信账号标识，例如 yyb-go:8000@1
+  YYB_SERVER_MIQD：每行一个 server@微信账号标识，例如 yyb-go:8000@1
   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
   MI_COMMUNITY_APPID：可选，默认使用小米社区小程序 AppID
   MI_COMMUNITY_NOTIFY：可选，默认 1；设为 0 可关闭青龙通知
@@ -117,12 +117,12 @@ def save_cached_session(ref, source):
 def entries():
     result = []
     selected_ref = os.getenv("MI_COMMUNITY_REF", "").strip()
-    for raw in os.getenv("YYB_SERVER", "").splitlines():
+    for raw in os.getenv("YYB_SERVER_MIQD", "").splitlines():
         raw = raw.strip()
         if not raw:
             continue
         if "@" not in raw:
-            print("❌ YYB_SERVER 格式应为 地址@微信账号标识，已跳过一行")
+            print("❌ YYB_SERVER_MIQD 格式应为 地址@微信账号标识，已跳过一行")
             continue
         server, ref = raw.rsplit("@", 1)
         if server and ref and (not selected_ref or ref == selected_ref):
@@ -357,7 +357,7 @@ def login_and_sign(code, wx_user_info, ref):
 def main():
     accounts = entries()
     if not accounts:
-        message = "❌ 未配置 YYB_SERVER"
+        message = "❌ 未配置 YYB_SERVER_MIQD"
         print(message)
         send_notification([message])
         return 1

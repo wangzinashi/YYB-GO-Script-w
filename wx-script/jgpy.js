@@ -5,7 +5,7 @@
  * 交个朋友会员中心（iyouke 平台）每日签到
  *
  * 环境变量：
- * - YYB_SERVER   必填；YYB-Go-Enhanced地址@账号标识，多账号每行一条
+ * - YYB_SERVER_JGPY   必填；YYB-Go-Enhanced地址@账号标识，多账号每行一条
  * - YYB_API_KEY / YYB_PROTOCOL_TOKEN             启用协议鉴权时配置，二选一
  * - JGPY_NOTIFY  可选；默认1，设为0关闭青龙通知
  *
@@ -41,14 +41,14 @@ function parseAccounts(raw) {
     if (!value) return;
     const at = value.lastIndexOf('@');
     if (at <= 0 || at === value.length - 1) {
-      throw new Error(`YYB_SERVER第${index + 1}行格式错误，应为 地址@账号标识`);
+      throw new Error(`YYB_SERVER_JGPY第${index + 1}行格式错误，应为 地址@账号标识`);
     }
     const server = normalizeServer(value.slice(0, at));
     const refPart = value.slice(at + 1).trim();
     const hash = refPart.indexOf('#');
     const ref = (hash >= 0 ? refPart.slice(0, hash) : refPart).trim();
     const note = (hash >= 0 ? refPart.slice(hash + 1) : '').trim();
-    if (!server || !ref) throw new Error(`YYB_SERVER第${index + 1}行地址或账号标识为空`);
+    if (!server || !ref) throw new Error(`YYB_SERVER_JGPY第${index + 1}行地址或账号标识为空`);
     accounts.push({ server, ref, note });
   });
   return accounts;
@@ -237,8 +237,8 @@ function notify() {
 }
 
 !(async () => {
-  const accounts = parseAccounts(process.env.YYB_SERVER);
-  if (!accounts.length) throw new Error('未找到 YYB_SERVER，请按 地址@账号标识 每行一条配置');
+  const accounts = parseAccounts(process.env.YYB_SERVER_JGPY);
+  if (!accounts.length) throw new Error('未找到 YYB_SERVER_JGPY，请按 地址@账号标识 每行一条配置');
   console.log(`${SCRIPT_NAME}｜共 ${accounts.length} 个账号`);
   for (let i = 0; i < accounts.length; i += 1) {
     await runAccount(accounts[i], i + 1);

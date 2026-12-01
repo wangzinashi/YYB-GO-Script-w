@@ -4,7 +4,7 @@
 """
 name: 太平洋蓝医保（健康分 2.0）
 Date: 2026-12-01
-YYB_SERVER：YYB-Go-Enhanced 路由，每行：地址@账号标识
+YYB_SERVER_TPYLYB：YYB-Go-Enhanced 路由，每行：地址@账号标识
 YYB_API_KEY / YYB_PROTOCOL_TOKEN:       启用协议鉴权时配置，二选一
 账号自动从 yyb_go 拉取全部存活账号
 
@@ -83,21 +83,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # ===== YYB-Go-Enhanced + QingLong standalone adapter =====
 def _yyb_routes():
     routes = []
-    for number, line in enumerate(os.getenv("YYB_SERVER", "").splitlines(), 1):
+    for number, line in enumerate(os.getenv("YYB_SERVER_TPYLYB", "").splitlines(), 1):
         line = line.strip()
         if not line:
             continue
         if "@" not in line:
-            raise RuntimeError(f"YYB_SERVER 第 {number} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_TPYLYB 第 {number} 行格式错误，应为 地址@账号标识")
         server, ref = line.rsplit("@", 1)
         if not server.strip() or not ref.strip():
-            raise RuntimeError(f"YYB_SERVER 第 {number} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_TPYLYB 第 {number} 行格式错误，应为 地址@账号标识")
         server = server.strip().rstrip("/")
         if not server.lower().startswith(("http://", "https://")):
             server = "http://" + server
         routes.append({"server": server, "ref": ref.strip()})
     if not routes:
-        raise RuntimeError("未配置 YYB_SERVER（每行：地址@账号标识）")
+        raise RuntimeError("未配置 YYB_SERVER_TPYLYB（每行：地址@账号标识）")
     return routes
 
 
@@ -119,7 +119,7 @@ def _yyb_route(identifier):
         return routes[int(wanted) - 1]
     if len(routes) == 1:
         return routes[0]
-    raise RuntimeError(f"YYB_SERVER 中找不到账号标识：{wanted or '(空)'}")
+    raise RuntimeError(f"YYB_SERVER_TPYLYB 中找不到账号标识：{wanted or '(空)'}")
 
 
 def _yyb_call(endpoint, app_id, identifier, retries=3):
@@ -306,7 +306,7 @@ try:
     SERVER_URL = yyb.get_global_server_url()
 except Exception:
     # 未配置账号时也要能跑 --bootstrap（素材生成与账号无关）
-    SERVER_URL = "(未配置 YYB_SERVER)"
+    SERVER_URL = "(未配置 YYB_SERVER_TPYLYB)"
 
 
 def log(msg):

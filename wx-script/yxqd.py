@@ -15,7 +15,7 @@ cron: 4 4,14 * * *
 登录方式：YYB-Go 取 code，
 
 青龙环境变量：
-  YYB_SERVER            必填，YYB-Go 地址@账号标识，多账号每行一条
+  YYB_SERVER_YXQD            必填，YYB-Go 地址@账号标识，多账号每行一条
   YYB_API_KEY           可选，对应 YYB 的协议令牌，设置后带 Authorization 头
   YX_WATCH              可选，单次广告模拟观看秒数，默认 20
   YX_MAX_MIN            可选，单账号安全时限（分钟），默认 45
@@ -438,7 +438,7 @@ class Account(object):
 
 # --------------------------------------------------------------------------- #
 def parse_accounts():
-    raw = (os.getenv("YYB_SERVER", "") or "").strip()
+    raw = (os.getenv("YYB_SERVER_YXQD", "") or "").strip()
     out = []
     for line in raw.splitlines():
         line = line.strip()
@@ -502,7 +502,7 @@ def notify(title, content):
 def main():
     accounts = parse_accounts()
     if not accounts:
-        log("未配置 YYB_SERVER，退出")
+        log("未配置 YYB_SERVER_YXQD，退出")
         return 1
 
     budget = MAX_MIN * 60

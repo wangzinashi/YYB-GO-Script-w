@@ -14,7 +14,7 @@ cron: 44 4,14 * * *
 登录方式：YYB-Go 取 code，
 
 青龙环境变量：
-  YYB_SERVER            必填，YYB-Go 地址@账号标识，多账号每行一条
+  YYB_SERVER_TTX            必填，YYB-Go 地址@账号标识，多账号每行一条
   YYB_API_KEY           可选，对应 YYB 的协议令牌，设置后带 Authorization 头
 
 依赖：requests
@@ -643,9 +643,9 @@ def build_report(results: List[Dict[str, Any]]) -> str:
 # 入口
 # --------------------------------------------------------------------------- #
 def main() -> int:
-    yyb_raw = (os.getenv("YYB_SERVER", "") or "").strip()
+    yyb_raw = (os.getenv("YYB_SERVER_TTX", "") or "").strip()
     if not yyb_raw:
-        log("❌ 未配置 YYB_SERVER（格式：地址@账号ID，多账号每行一条）")
+        log("❌ 未配置 YYB_SERVER_TTX（格式：地址@账号ID，多账号每行一条）")
         return 1
 
     accounts: List[Tuple[str, str, str]] = []
@@ -659,7 +659,7 @@ def main() -> int:
         host, ref = line.rsplit("@", 1)
         accounts.append((host.strip(), ref.strip(), ref.strip()))
     if not accounts:
-        log("❌ YYB_SERVER 解析结果为空")
+        log("❌ YYB_SERVER_TTX 解析结果为空")
         return 1
 
     log(f"🍯 {APP_NAME} 启动 · 共 {len(accounts)} 个账号"

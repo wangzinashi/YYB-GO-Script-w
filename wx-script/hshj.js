@@ -3,9 +3,9 @@
 // 红色火箭（华泰基金指慧家） 2026.11.24 单文件版
 //
 // 使用：复制本文件到青龙，添加定时任务 task 实际目录/hshj.js。
-// 必填 YYB_SERVER：你自己的已授权 YYB 地址@账号ref，多账号换行；例如 http://127.0.0.1:8000@1
+// 必填 YYB_SERVER_HSHJ：你自己的已授权 YYB 地址@账号ref，多账号换行；例如 http://127.0.0.1:8000@1
 // 可选 YYB_API_KEY / YYB_PROTOCOL_TOKEN：YYB 启用协议鉴权时填写。
-// 可选 WX_ID：只运行指定 ref，格式 ref#备注，多账号换行或 & 分隔；默认读取 YYB_SERVER 全部账号。
+// 可选 WX_ID：只运行指定 ref，格式 ref#备注，多账号换行或 & 分隔；默认读取 YYB_SERVER_HSHJ 全部账号。
 // Node.js >=18，无需安装 axios、Python、OCR 服务或手工下载模型。
 // 首次运行需联网并允许脚本目录写入，自动下载校验约88MB公开识别资源；以后使用本地缓存。
 // 功能：YYB登录、业务登录缓存、SM4加密、签到、每日活动/ROE口令查询与兑换、
@@ -104,7 +104,7 @@ function createBuiltinHttp(defaults = {}) {
 
 // ==================== 内置 YYB-Go-Enhanced 适配 ====================
 function getYybEntries() {
-    return String(process.env.YYB_SERVER || '')
+    return String(process.env.YYB_SERVER_HSHJ || '')
         .split(/\r?\n/)
         .map(line => line.trim())
         .filter(Boolean)
@@ -132,13 +132,13 @@ function findYybEntry(identifier) {
 
 function selectYybEntry(identifier) {
     if (!YYB_ENTRIES.length) {
-        throw new Error('未配置 YYB_SERVER，格式：地址@账号ref，多账号换行');
+        throw new Error('未配置 YYB_SERVER_HSHJ，格式：地址@账号ref，多账号换行');
     }
     const raw = String(identifier || '').split('#')[0].trim();
     const found = findYybEntry(raw);
     if (found) return found;
     if (YYB_ENTRIES.length === 1) return YYB_ENTRIES[0];
-    throw new Error(`YYB_SERVER 中找不到账号ref：${raw}`);
+    throw new Error(`YYB_SERVER_HSHJ 中找不到账号ref：${raw}`);
 }
 
 function _yybAuthHeaders() {
@@ -1876,7 +1876,7 @@ async function main() {
     log('📲 现金红包默认尝试领取本次运行账号的全部待领红包');
 
     if (!taskVar.trim()) {
-        log('请配置自己的 YYB_SERVER（YYB地址@账号ref，多账号换行），账号须先在 YYB 中授权。');
+        log('请配置自己的 YYB_SERVER_HSHJ（YYB地址@账号ref，多账号换行），账号须先在 YYB 中授权。');
         await push_notification();
         process.exit(0);
     }
@@ -1939,7 +1939,7 @@ async function runCli() {
     const args = process.argv.slice(2);
     if (args.includes('--help')) {
         log('红色火箭单文件版：Node.js >=18，青龙或直接 node hshj.js 运行。');
-        log('必填 YYB_SERVER=你自己的YYB地址@已授权账号ref，多账号换行；如开启鉴权，再填 YYB_API_KEY。');
+        log('必填 YYB_SERVER_HSHJ=你自己的YYB地址@已授权账号ref，多账号换行；如开启鉴权，再填 YYB_API_KEY。');
         log('首次运行自动准备本地识别资源（需联网和约90MB磁盘空间），不用安装其他依赖。');
         log('现金红包默认手动领取。HSJJ_H5_CLAIM_REFS 指定启用 H5 自动领取的主账号 ref。');
         log('--check-setup 检查配置；--prepare-ocr 只准备识别资源；--test-ocr 图片.png 只测试本地图片。');

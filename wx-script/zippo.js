@@ -1,17 +1,17 @@
-// YYB-Go-Enhanced 适配说明：配置多行 YYB_SERVER=地址@账号标识；通知使用青龙 sendNotify。
+// YYB-Go-Enhanced 适配说明：配置多行 YYB_SERVER_ZIPPO=地址@账号标识；通知使用青龙 sendNotify。
 // ===== YYB-Go-Enhanced + QingLong standalone adapter =====
 function _yybRoutes() {
-    const routes = String(process.env.YYB_SERVER || '').split(/\r?\n/)
+    const routes = String(process.env.YYB_SERVER_ZIPPO || '').split(/\r?\n/)
         .map(v => v.trim()).filter(Boolean).map((line, index) => {
             const at = line.lastIndexOf('@');
             if (at <= 0 || at >= line.length - 1) {
-                throw new Error(`YYB_SERVER 第 ${index + 1} 行格式错误，应为 地址@账号标识`);
+                throw new Error(`YYB_SERVER_ZIPPO 第 ${index + 1} 行格式错误，应为 地址@账号标识`);
             }
             let server = line.slice(0, at).trim().replace(/\/+$/, '');
             if (!/^https?:\/\//i.test(server)) server = `http://${server}`;
             return { server, ref: line.slice(at + 1).trim() };
         });
-    if (!routes.length) throw new Error('未配置 YYB_SERVER（每行：地址@账号标识）');
+    if (!routes.length) throw new Error('未配置 YYB_SERVER_ZIPPO（每行：地址@账号标识）');
     return routes;
 }
 
@@ -26,7 +26,7 @@ function _yybRouteFor(identifier) {
     if (exact) return exact;
     if (/^\d+$/.test(wanted) && routes[Number(wanted) - 1]) return routes[Number(wanted) - 1];
     if (routes.length === 1) return routes[0];
-    throw new Error(`YYB_SERVER 中找不到账号标识：${wanted || '(空)'}`);
+    throw new Error(`YYB_SERVER_ZIPPO 中找不到账号标识：${wanted || '(空)'}`);
 }
 
 function _yybAuthHeaders() {
@@ -89,8 +89,8 @@ const qlNotify = { sendNotify: _sendQingLongNotify, send: _sendQingLongNotify };
 变量值：yyb_go 存活账号的 openid/账号标识，多账号用 & 或换行分隔（可加 #备注）
 
 变量：
-  YYB_SERVER     YYB-Go-Enhanced 路由，每行：地址@账号标识
-  账号直接来自 YYB_SERVER；无需配置 WX_ID
+  YYB_SERVER_ZIPPO     YYB-Go-Enhanced 路由，每行：地址@账号标识
+  账号直接来自 YYB_SERVER_ZIPPO；无需配置 WX_ID
   YYB_API_KEY / YYB_PROTOCOL_TOKEN    启用协议鉴权时配置，二选一
 ------------------------------------------
 契约（appid wxaa75ffd8c2d75da7，host wx-center.zippo.com.cn）：
@@ -132,7 +132,7 @@ class Env {
         const list = await global.resolveAccounts(ckName);
         this.userList = list;
         this.userCount = list.length;
-        if (!this.userList.length) console.log('未配置可用的 YYB_SERVER 或脚本专用账号变量');
+        if (!this.userList.length) console.log('未配置可用的 YYB_SERVER_ZIPPO 或脚本专用账号变量');
     }
     async done() { try { const notify = qlNotify; await notify.sendNotify(this.name, this.logs.join('\n')); } catch (e) { console.log('通知发送失败', e); } }
 }

@@ -3,12 +3,12 @@
 # name: 顺丰速运自动任务
 # cron: 1 9,21 * * *
 """
-顺丰速运自动任务 v1.0.1 (YYB_SERVER 适配版)
+顺丰速运自动任务 v1.0.1 (YYB_SERVER_SFSY 适配版)
 
 功能：自动执行顺丰速运日常积分任务、会员日活动，支持多账号执行。
 
 配置说明：
-1. YYB_SERVER 取码服务（必填）：
+1. YYB_SERVER_SFSY 取码服务（必填）：
    格式：地址@微信账号标识，多账号每行一个
    示例：http://192.168.3.191:8000@openid_a
          http://192.168.3.191:8000@openid_b
@@ -51,12 +51,12 @@ TOKEN = 'wwesldfs29aniversaryvdld29'
 inviteId = []
 SYS_CODE = 'MCS-MIMP-CORE'
 
-# 适配 YYB_SERVER（地址@微信账号标识，多行多账号）
-# 原 wx_server_url + sf_openid 合并为 YYB_SERVER
-YYB_SERVER_RAW = os.environ.get("YYB_SERVER", "")
+# 适配 YYB_SERVER_SFSY（地址@微信账号标识，多行多账号）
+# 原 wx_server_url + sf_openid 合并为 YYB_SERVER_SFSY
+YYB_SERVER_SFSY_RAW = os.environ.get("YYB_SERVER_SFSY", "")
 
 def _parse_yyb_server(raw: str):
-    """解析 YYB_SERVER，返回 (server_url, [refs])"""
+    """解析 YYB_SERVER_SFSY，返回 (server_url, [refs])"""
     if not raw or not raw.strip():
         return "", []
     server = ""
@@ -79,7 +79,7 @@ def _parse_yyb_server(raw: str):
         refs.append(r)
     return server, refs
 
-SF_WX_SERVER, _SF_REFS = _parse_yyb_server(YYB_SERVER_RAW)
+SF_WX_SERVER, _SF_REFS = _parse_yyb_server(YYB_SERVER_SFSY_RAW)
 SF_WX_APPID = os.getenv("sf_wx_appid", "wxd4185d00bf7e08ac")       # 小程序 appid
 SF_PUBLIC_ID = os.getenv("sf_public_id", "gh_f9d9fca26a50")        # 小程序原始ID
 SF_OAUTH_APPID = os.getenv("sf_oauth_appid", "wx0d9aa0e894066e87") # 公众号 appid
@@ -225,7 +225,7 @@ class AutoCookieManager:
     def _get_online_accounts(self) -> List[Dict]:
         """通过 YYB Go API GET /accounts 获取在线账号列表"""
         if not self.wx_server:
-            _log_global("❌ 未配置 YYB_SERVER，无法获取在线账号")
+            _log_global("❌ 未配置 YYB_SERVER_SFSY，无法获取在线账号")
             return []
         try:
             r = self.session.get(f"{self.wx_server}/accounts", timeout=10)
@@ -967,7 +967,7 @@ def run_account(account_raw: str, index: int) -> Dict[str, Any]:
 
 def _auto_fetch_cookies() -> List[str]:
     mgr = AutoCookieManager()
-    # 适配 YYB_SERVER：优先用解析到的 refs，否则回退到在线账号发现
+    # 适配 YYB_SERVER_SFSY：优先用解析到的 refs，否则回退到在线账号发现
     if _SF_REFS:
         wxids = _SF_REFS
     else:
@@ -975,7 +975,7 @@ def _auto_fetch_cookies() -> List[str]:
     if not wxids:
         return []
 
-    _log_global(f"🔎 顺丰 YYB_SERVER 解析到 {len(wxids)} 个账号")
+    _log_global(f"🔎 顺丰 YYB_SERVER_SFSY 解析到 {len(wxids)} 个账号")
     cookies: List[str] = []
     AUTO_COOKIE_INDEX_BY_VALUE.clear()
 
@@ -1044,7 +1044,7 @@ def main():
     account_list = _auto_fetch_cookies() if SF_AUTO_COOKIE else []
 
     if not account_list:
-        print("❌ 未捕获到在线顺丰账号凭证，请检查 YYB_SERVER 配置")
+        print("❌ 未捕获到在线顺丰账号凭证，请检查 YYB_SERVER_SFSY 配置")
         return 1
 
     print("==================================================")

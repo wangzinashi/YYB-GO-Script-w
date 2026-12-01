@@ -10,7 +10,7 @@ cron: 44 7 * * *
 基于 YYB-Go-Enhanced 自动取码登录，全程无需抓包。
 
 青龙环境变量：
-  YYB_SERVER           必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
+  YYB_SERVER_YCTY           必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
                        例：yyb-go:8000@1
   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
 
@@ -153,7 +153,7 @@ def headers_json() -> Dict[str, str]:
 
 
 def parse_ref_list(raw: str) -> List[Tuple[str, str]]:
-    """解析 YYB_SERVER：每行 `地址@账号ID`。"""
+    """解析 YYB_SERVER_YCTY：每行 `地址@账号ID`。"""
     out: List[Tuple[str, str]] = []
     for line in (raw or "").splitlines():
         line = line.strip()
@@ -584,13 +584,13 @@ def main() -> int:
         log("🧪 干跑模式（YCTY_DRY_RUN=1），只查询不签到")
     log(f"   自动任务白名单：{'、'.join(task_label(t) for t in AUTO_TASKS)}")
 
-    raw = (os.getenv("YYB_SERVER", "") or "").strip()
+    raw = (os.getenv("YYB_SERVER_YCTY", "") or "").strip()
     if not raw:
-        log("❌ 未配置环境变量 YYB_SERVER（格式：yyb-go:8000@1，多账号每行一条）")
+        log("❌ 未配置环境变量 YYB_SERVER_YCTY（格式：yyb-go:8000@1，多账号每行一条）")
         return 1
     accounts = parse_ref_list(raw)
     if not accounts:
-        log("❌ YYB_SERVER 解析后没有可用账号")
+        log("❌ YYB_SERVER_YCTY 解析后没有可用账号")
         return 1
     log(f"共 {len(accounts)} 个账号")
 

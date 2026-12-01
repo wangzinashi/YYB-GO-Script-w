@@ -4,7 +4,7 @@
 name: 长虹智慧家居签到
 cron: 18 8 * * *
 依赖: requests；通知使用青龙自带 notify.py。
-YYB_SERVER: 服务地址@账号ID或OpenID，多账号换行；可直接复用现有变量。
+YYB_SERVER_CHZHJJ: 服务地址@账号ID或OpenID，多账号换行；可直接复用现有变量。
 YYB_API_KEY / YYB_PROTOCOL_TOKEN: 启用协议鉴权时配置，二选一
 CH_AGGR_ID: 可选，手动指定签到活动ID；默认从首页“签到”菜单发现。
 CH_NOTIFY: 默认1，设0关闭通知。
@@ -62,13 +62,13 @@ def request(session, method, url, label, **kwargs):
 
 def parse_entry(line):
     if "@" not in line:
-        raise TaskError("YYB_SERVER 格式应为 服务地址@账号标识")
+        raise TaskError("YYB_SERVER_CHZHJJ 格式应为 服务地址@账号标识")
     server, ref = (part.strip() for part in line.rsplit("@", 1))
     if not server.startswith(("http://", "https://")):
         server = "http://" + server
     u = urlsplit(server)
     if not u.hostname or not ref or u.query or u.fragment or u.username:
-        raise TaskError("YYB_SERVER 地址或账号标识无效")
+        raise TaskError("YYB_SERVER_CHZHJJ 地址或账号标识无效")
     return server.rstrip("/"), ref
 
 
@@ -263,10 +263,10 @@ def notify(message):
 
 def main():
     configure_network()
-    lines = [x.strip() for x in os.getenv("YYB_SERVER", "").splitlines() if x.strip()]
+    lines = [x.strip() for x in os.getenv("YYB_SERVER_CHZHJJ", "").splitlines() if x.strip()]
     results, failed = [], False
     if not lines:
-        results.append("未配置 YYB_SERVER")
+        results.append("未配置 YYB_SERVER_CHZHJJ")
         failed = True
     for index, line in enumerate(lines, 1):
         client = None

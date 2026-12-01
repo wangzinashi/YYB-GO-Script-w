@@ -21,7 +21,7 @@ cron: 31 7,12,23 * * *
 
 
 ✨ 特性
-   🔐 无感取码       只配一个 YYB_SERVER 变量，脚本自动 wx.login 取码登录 + 自动续期
+   🔐 无感取码       只配一个 YYB_SERVER_WORKBUDDY_YYB 变量，脚本自动 wx.login 取码登录 + 自动续期
    ✅ 成长任务       已适配的云端及动态专家任务（执行前确认来源、登记和状态）
    📱 小程序任务     Tasks_1~6 小程序链式任务；第 7 环为 PC 灵感任务
    🎮 8 项互动玩法   抽奖、盲盒、Buddy、派猫猫旅行、连签兑换、补签卡、礼包补偿、徽章
@@ -36,7 +36,7 @@ cron: 31 7,12,23 * * *
    🔥 每日活跃       签到后补发一条 chat_request_send 点亮成长中心热力墙（活跃连登，幂等）
 
 🚀 使用方法（YYB 版）
-   1. 设置变量     YYB_SERVER = 每行一个 "YYB地址@微信账号标识"（多账号换行分隔）
+   1. 设置变量     YYB_SERVER_WORKBUDDY_YYB = 每行一个 "YYB地址@微信账号标识"（多账号换行分隔）
                    例：yyb-go:8000@1
    2. 定时任务     31 7,12,23 * * *  沿用现有定时，23 点覆盖夜间任务窗口
 
@@ -51,7 +51,7 @@ cron: 31 7,12,23 * * *
    --skip-tasks lottery,redeem   跳过指定子任务
 
 🔑 环境变量
-   YYB_SERVER           【必填】每行一个 "YYB地址@微信账号标识"
+   YYB_SERVER_WORKBUDDY_YYB           【必填】每行一个 "YYB地址@微信账号标识"
    YYB_API_KEY          【可选】对应 YYB_PROTOCOL_TOKEN，设置后带 Authorization 头
    WB_ACCOUNT_FILTER    【可选】等价 --only，逗号分隔账号编号
    WB_CACHE_DIR         【可选】缓存目录，默认 /ql/data/config/workbuddy_yyb
@@ -481,7 +481,7 @@ def accounts_from_env(value):
         seen.add(account.key)
         accounts.append(account)
     if not accounts:
-        raise SafeError("没有可用的 YYB_SERVER 配置")
+        raise SafeError("没有可用的 YYB_SERVER_WORKBUDDY_YYB 配置")
     return accounts
 
 
@@ -6348,7 +6348,7 @@ def main(argv=None):
         print_banner(args.query)
 
     try:
-        accounts = select_accounts(accounts_from_env(os.getenv("YYB_SERVER", "")), args.only)
+        accounts = select_accounts(accounts_from_env(os.getenv("YYB_SERVER_WORKBUDDY_YYB", "")), args.only)
     except SafeError as exc:
         print("❌ " + str(exc), flush=True)
         return 1

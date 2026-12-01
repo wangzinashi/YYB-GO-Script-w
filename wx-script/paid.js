@@ -6,11 +6,11 @@
  * appid: wx340f915763f3ed2b   货币: 健康币
  *
  * 变量名：
- *   YYB_SERVER
+ *   YYB_SERVER_PAID
  *   YYB_API_KEY / YYB_PROTOCOL_TOKEN  可选，启用协议鉴权时配置
  *
  * 变量格式：
- *   YYB_SERVER=YYB-Go-Enhanced地址@微信账号标识
+ *   YYB_SERVER_PAID=YYB-Go-Enhanced地址@微信账号标识
  *   多账号一行一个，地址可写 yyb-go:8000 或完整 http(s) URL；可在 ref 后用 # 添加备注。
  *   例：yyb-go:8000@1
  *
@@ -187,7 +187,7 @@ function aesCbcEncrypt(plaintext, keyBuf, ivBuf) {
 }
 
 // ============ 配置（全局通用变量无前缀；专属变量用 PAID_ 前缀） ============
-// 账号来源：YYB-Go-Enhanced，YYB_SERVER 每行格式为 地址@账号ref[#备注]。
+// 账号来源：YYB-Go-Enhanced，YYB_SERVER_PAID 每行格式为 地址@账号ref[#备注]。
 const PAID_TOKENS = (process.env.PAID_TOKENS || '').trim();        // 多行 openid|{"authToken":..,"signKey":..,"degradeToken":..,"userInfo":..}
 const PAID_DEBUG  = (process.env.PAID_DEBUG || '').trim() === '1'; // 仅 DEBUG=1 打噪声
 const BARK_PUSH   = (process.env.BARK_PUSH || '').trim();
@@ -221,13 +221,13 @@ function parseAccounts(raw){
     const value = line.trim();
     if (!value) return;
     const at = value.lastIndexOf('@');
-    if (at <= 0 || at === value.length - 1) throw new Error(`YYB_SERVER第${index + 1}行格式错误，应为 地址@账号ref`);
+    if (at <= 0 || at === value.length - 1) throw new Error(`YYB_SERVER_PAID第${index + 1}行格式错误，应为 地址@账号ref`);
     const server = normalizeServer(value.slice(0, at));
     const refPart = value.slice(at + 1).trim();
     const hash = refPart.indexOf('#');
     const ref = (hash >= 0 ? refPart.slice(0, hash) : refPart).trim();
     const note = (hash >= 0 ? refPart.slice(hash + 1) : '').trim();
-    if (!server || !ref) throw new Error(`YYB_SERVER第${index + 1}行地址或账号ref为空`);
+    if (!server || !ref) throw new Error(`YYB_SERVER_PAID第${index + 1}行地址或账号ref为空`);
     accounts.push({ server, ref, note });
   });
   return accounts;
@@ -855,13 +855,13 @@ sys.exit(2)
 
 // ============================== 主流程 ==============================
 async function main(){
-  const raw = process.env.YYB_SERVER || '';
-  if (!raw.trim()){ W('❌ 未配置 YYB_SERVER，格式：地址@账号ref，多账号一行一个'); process.exitCode = 1; return; }
+  const raw = process.env.YYB_SERVER_PAID || '';
+  if (!raw.trim()){ W('❌ 未配置 YYB_SERVER_PAID，格式：地址@账号ref，多账号一行一个'); process.exitCode = 1; return; }
   const configured = parseAccounts(raw);
   const tkmap = tokensMap();
   const accounts = [...configured];
   for (const ref of Object.keys(tkmap)) if (!accounts.some(a => a.ref === ref)) accounts.push({ server: '', ref, note: '兜底TOKEN' });
-  if (!accounts.length){ W('❌ YYB_SERVER 中没有有效账号'); process.exitCode = 1; return; }
+  if (!accounts.length){ W('❌ YYB_SERVER_PAID 中没有有效账号'); process.exitCode = 1; return; }
 
   await syncServerTime(); // 拉服务器时间锚点（规避 NAS 本地钟漂移 → "手机时间不正确"）
 

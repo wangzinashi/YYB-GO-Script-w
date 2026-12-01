@@ -10,10 +10,10 @@ cron: 15 6,20 * * *
 把身份 Cookie 写入青龙环境变量；默认写本地变量，配置远程青龙后自动写远程。
 
 青龙环境变量：
-  YYB_SERVER            必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
+  YYB_SERVER_ELM_COOKIE            必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
                         例：http://yyb-go:8000@1
   YYB_PROTOCOL_TOKEN    可选，YYB 开启协议鉴权时填写，兼容 YYB_API_KEY
-  elm_accounts_json     可选，显式账号数组，优先于 YYB_SERVER 行内的账号
+  elm_accounts_json     可选，显式账号数组，优先于 YYB_SERVER_ELM_COOKIE 行内的账号
                         例：[{"ref":"1"},{"ref":"2"}]
   elm_cookie_ENV_NAME   可选，Cookie 写入的变量名，默认 ELEME_COOKIE
   elm_ql_url            可选，远程青龙地址；三项均填写后自动切换为远程写入
@@ -63,12 +63,12 @@ CONFIG_ELM_COOKIE_ENV_NAME = "ELEME_COOKIE"  # Cookie 写入的环境变量名�
 CONFIG_ELM_AWSC_ENABLED = True
 # 非空环境变量 elm_cookie_ENV_NAME 优先于上面的配置值。
 
-# YYB 服务（可选）：一般直接在青龙填写共享的 YYB_SERVER 环境变量。
+# YYB 服务（可选）：一般直接在青龙填写共享的 YYB_SERVER_ELM_COOKIE 环境变量。
 # 多账号示例："http://yyb:8000@1\nhttp://yyb:8000@2"
-CONFIG_YYB_SERVER = ""
+CONFIG_YYB_SERVER_ELM_COOKIE = ""
 
 # ==================== 账号配置（可直接在这里修改） ====================
-# 留空 []：使用 YYB_SERVER 的账号；只有服务地址时自动从 /accounts 获取账号。
+# 留空 []：使用 YYB_SERVER_ELM_COOKIE 的账号；只有服务地址时自动从 /accounts 获取账号。
 # 手动指定示例：CONFIG_ELM_ACCOUNTS = [{"ref": "1"}, {"ref": "2"}]
 # 环境变量 elm_accounts_json 非空时，优先于这里的账号配置。
 CONFIG_ELM_ACCOUNTS = []
@@ -214,7 +214,7 @@ def account_ref(item):
 def load_accounts(raw, explicit="", client_factory=Client):
     lines = [x.strip() for x in raw.splitlines() if x.strip()]
     if not lines:
-        raise FlowError("请设置 YYB_SERVER=服务地址@微信账号标识（每行一个账号）")
+        raise FlowError("请设置 YYB_SERVER_ELM_COOKIE=服务地址@微信账号标识（每行一个账号）")
     if explicit:
         try:
             items = json.loads(explicit)
@@ -233,12 +233,12 @@ def load_accounts(raw, explicit="", client_factory=Client):
         result = []
         for number, line in enumerate(lines, 1):
             if line.count("@") > 1:
-                raise FlowError(f"YYB_SERVER 第 {number} 行含多个 @，请使用 地址@账号标识")
+                raise FlowError(f"YYB_SERVER_ELM_COOKIE 第 {number} 行含多个 @，请使用 地址@账号标识")
             server, sep, ref = line.partition("@")
             server = normalize_url(server)
             if sep:
                 if not ref.strip():
-                    raise FlowError(f"YYB_SERVER 第 {number} 行缺少账号标识")
+                    raise FlowError(f"YYB_SERVER_ELM_COOKIE 第 {number} 行缺少账号标识")
                 result.append({"server": server, "ref": ref.strip()})
             else:
                 payload = client_factory().request("GET", server + "/accounts")
@@ -669,7 +669,7 @@ def main(argv=None):
         account_settings = configured_value("elm_accounts_json")
         if not account_settings and CONFIG_ELM_ACCOUNTS:
             account_settings = dumps(CONFIG_ELM_ACCOUNTS)
-        accounts = load_accounts(configured_value("YYB_SERVER", CONFIG_YYB_SERVER), account_settings)
+        accounts = load_accounts(configured_value("YYB_SERVER_ELM_COOKIE", CONFIG_YYB_SERVER_ELM_COOKIE), account_settings)
         ql, mode = select_writer()
     except FlowError as exc:
         print(f"❌ 初始化失败：{exc}")

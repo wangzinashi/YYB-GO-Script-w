@@ -10,7 +10,7 @@ cron: 25 7 * * *
 基于 YYB-Go-Enhanced 自动取码登录，全程无需抓包。
 
 青龙环境变量：
-  YYB_SERVER            必填，YYB-Go-Enhanced 地址@微信账号标识，多账号每行一条
+  YYB_SERVER_ZAJK            必填，YYB-Go-Enhanced 地址@微信账号标识，多账号每行一条
                         例：yyb-go:8000@1
   YYB_API_KEY           可选，也可填写 YYB_PROTOCOL_TOKEN，值为 YYB 服务端协议令牌
   ZAJK_DRY_RUN          可选，=1 只查询不执行任何写操作（建议首次这样试）
@@ -572,9 +572,9 @@ def main() -> int:
     if DRY_RUN:
         log("🔶 干跑模式：只查询不执行")
 
-    yyb_raw = (os.getenv("YYB_SERVER", "") or "").strip()
+    yyb_raw = (os.getenv("YYB_SERVER_ZAJK", "") or "").strip()
     if not yyb_raw:
-        log("❌ 未配置 YYB_SERVER（格式：地址@账号ID，多账号每行一条）")
+        log("❌ 未配置 YYB_SERVER_ZAJK（格式：地址@账号ID，多账号每行一条）")
         return 1
 
     accounts: List[Tuple[str, str]] = []
@@ -590,7 +590,7 @@ def main() -> int:
             host = "http://" + host
         accounts.append((host, clean(ref)))
     if not accounts:
-        log("❌ YYB_SERVER 解析结果为空")
+        log("❌ YYB_SERVER_ZAJK 解析结果为空")
         return 1
     log(f"共 {len(accounts)} 个账号待处理")
 

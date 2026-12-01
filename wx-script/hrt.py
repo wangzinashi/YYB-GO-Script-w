@@ -5,10 +5,10 @@ name: 华润通签到
 cron: 18 8 * * *
 
 青龙环境变量：
-  YYB_SERVER  必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
+  YYB_SERVER_HRT  必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
               例：yyb-go:8000@1
   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
-  HRT_TOKEN   可选，仅用于首次迁移旧登录态；多账号每行一条并与 YYB_SERVER 对应
+  HRT_TOKEN   可选，仅用于首次迁移旧登录态；多账号每行一条并与 YYB_SERVER_HRT 对应
 
 依赖：requests、pycryptodome（仓库 requirements.txt 已声明）
 通知：使用青龙内置 notify.py；通知失败不影响签到任务结果。
@@ -133,7 +133,7 @@ class Account:
 
 def parse_accounts() -> List[Account]:
     accounts: List[Account] = []
-    for line in os.getenv("YYB_SERVER", "").splitlines():
+    for line in os.getenv("YYB_SERVER_HRT", "").splitlines():
         line = line.strip()
         if not line or "@" not in line:
             continue
@@ -144,8 +144,8 @@ def parse_accounts() -> List[Account]:
         if server and ref:
             accounts.append(Account(server, ref, len(accounts) + 1))
     if not accounts:
-        raise RuntimeError("未配置 YYB_SERVER（格式：地址@微信账号标识，多账号换行）")
-    # YYB_SERVER 每一条配置都对应一个微信账号，按原顺序全部执行。
+        raise RuntimeError("未配置 YYB_SERVER_HRT（格式：地址@微信账号标识，多账号换行）")
+    # YYB_SERVER_HRT 每一条配置都对应一个微信账号，按原顺序全部执行。
     return accounts
 
 

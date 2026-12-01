@@ -37,8 +37,8 @@
 未配置时：脚本照常签到、做任务，跳过一键领取，日志会给出提示。
 
 YYB 登录：
-YYB_SERVER：每行一个 服务地址@账号ref。
-YDYP_YYB_SERVER：可选，仅覆盖本脚本的服务与账号列表。
+YYB_SERVER_YDYP_CODE：每行一个 服务地址@账号ref。
+YDYP_YYB_SERVER_YDYP_CODE：可选，仅覆盖本脚本的服务与账号列表。
 YDYP_YYB_REFS：可选，账号ref白名单，以 &、逗号或换行分隔。
 YDYP_YYB_TOKEN：可选，优先于 YYB_PROTOCOL_TOKEN / YYB_API_KEY。
 微信账号须具备目标小程序手机号授权能力；本脚本不发送短信或自动开户。
@@ -654,8 +654,8 @@ def load_login_records():
     显式设置 YDYP_LOGIN_MODE=yyb / cookie 时退回单一来源行为。
     """
     cookie_config = os.getenv('ydyp', '').strip()
-    dedicated_server = os.getenv('YDYP_YYB_SERVER', '').strip()
-    yyb_config = dedicated_server or os.getenv('YYB_SERVER', '').strip()
+    dedicated_server = os.getenv('YDYP_YYB_SERVER_YDYP_CODE', '').strip()
+    yyb_config = dedicated_server or os.getenv('YYB_SERVER_YDYP_CODE', '').strip()
     mode = os.getenv('YDYP_LOGIN_MODE', 'auto').strip().lower() or 'auto'
     if mode not in ('auto', 'mixed', 'cookie', 'yyb'):
         raise ValueError('YDYP_LOGIN_MODE 只支持 auto、mixed、cookie、yyb')
@@ -667,14 +667,14 @@ def load_login_records():
     if mode == 'cookie':
         records = parse_cookie_records(cookie_config)
         if not records:
-            raise ValueError('未配置 ydyp；使用 YYB 时请配置 YYB_SERVER 并设置 YDYP_LOGIN_MODE=yyb')
+            raise ValueError('未配置 ydyp；使用 YYB 时请配置 YYB_SERVER_YDYP_CODE 并设置 YDYP_LOGIN_MODE=yyb')
         return records
 
     if not yyb_config:
         if mode == 'mixed' and parse_cookie_records(cookie_config):
-            print('未配置 YYB_SERVER，仅执行 ydyp 环境变量账号')
+            print('未配置 YYB_SERVER_YDYP_CODE，仅执行 ydyp 环境变量账号')
             return parse_cookie_records(cookie_config)
-        raise ValueError('YYB 模式缺少 YDYP_YYB_SERVER 或 YYB_SERVER')
+        raise ValueError('YYB 模式缺少 YDYP_YYB_SERVER_YDYP_CODE 或 YYB_SERVER_YDYP_CODE')
 
     raw_refs = os.getenv('YDYP_YYB_REFS', '').strip()
     allowed_refs = {x.strip() for x in re.split(r'[&,，\n]', raw_refs) if x.strip()} if raw_refs else None

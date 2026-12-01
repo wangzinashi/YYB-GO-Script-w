@@ -5,7 +5,7 @@
 name:  中通快递
 入口: 微信小程序
 功能: 签到
-变量: YYB_SERVER (YYB-Go服务地址@微信账号标识，多账号用换行分割)
+变量: YYB_SERVER_ZTKD (YYB-Go服务地址@微信账号标识，多账号用换行分割)
     YYB_API_KEY / YYB_PROTOCOL_TOKEN (YYB-Go-Enhanced 开启协议鉴权时填写，二选一)
     PROXY_API_URL (代理api，返回一条txt文本，内容为代理ip:端口)
 定时: 一天两次
@@ -125,9 +125,9 @@ class AutoTask:
         :return: 环境变量字符串
         """
         try:
-            yyb_server = os.getenv("YYB_SERVER", "")
+            yyb_server = os.getenv("YYB_SERVER_ZTKD", "")
             if not yyb_server.strip():
-                self.log("[检查环境变量]没有找到 YYB_SERVER，请按 地址@微信账号标识 配置", level="error")
+                self.log("[检查环境变量]没有找到 YYB_SERVER_ZTKD，请按 地址@微信账号标识 配置", level="error")
                 return
 
             for line_no, raw in enumerate(yyb_server.splitlines(), 1):
@@ -135,11 +135,11 @@ class AutoTask:
                 if not raw:
                     continue
                 if "@" not in raw:
-                    self.log(f"[检查环境变量]YYB_SERVER 第{line_no}行格式错误，已跳过", level="error")
+                    self.log(f"[检查环境变量]YYB_SERVER_ZTKD 第{line_no}行格式错误，已跳过", level="error")
                     continue
                 server, ref = raw.rsplit("@", 1)
                 if not server.strip() or not ref.strip():
-                    self.log(f"[检查环境变量]YYB_SERVER 第{line_no}行地址或账号标识为空，已跳过", level="error")
+                    self.log(f"[检查环境变量]YYB_SERVER_ZTKD 第{line_no}行地址或账号标识为空，已跳过", level="error")
                     continue
                 yield server.strip(), ref.strip()
         except Exception as e:

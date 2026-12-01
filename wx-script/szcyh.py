@@ -9,7 +9,7 @@ cron: 18 9 * * *
 神州车友会（神州租车）微信小程序每日签到，基于 YYB-Go-Enhanced 自动取码登录。
 
 青龙环境变量：
-  YYB_SERVER          必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
+  YYB_SERVER_SZCYH          必填，YYB-Go-Enhanced地址@微信账号标识，多账号每行一条
                       例：yyb-go:8000@1
   YYB_API_KEY         可选，对应 YYB_PROTOCOL_TOKEN，设置后带 Authorization 头
   QSW_DRY_RUN         可选，=1 只查询不签到（建议首次这样试）
@@ -201,7 +201,7 @@ class AccountTarget:
 
     @property
     def server(self) -> str:
-        return f"{self.endpoint}@{self.ref}" if self.endpoint and self.ref else "未配置 YYB_SERVER"
+        return f"{self.endpoint}@{self.ref}" if self.endpoint and self.ref else "未配置 YYB_SERVER_SZCYH"
 
 
 def normalize_endpoint(value: str) -> str:
@@ -214,7 +214,7 @@ def normalize_endpoint(value: str) -> str:
 
 
 def load_accounts() -> List[AccountTarget]:
-    raw = os.getenv("YYB_SERVER", "").strip()
+    raw = os.getenv("YYB_SERVER_SZCYH", "").strip()
     accounts: List[AccountTarget] = []
     if raw:
         for line in raw.splitlines():
@@ -231,7 +231,7 @@ def load_accounts() -> List[AccountTarget]:
             accounts.append(AccountTarget(endpoint=endpoint, ref=ref, index=len(accounts) + 1))
     if not accounts:
         raise RuntimeError(
-            "未读取到有效账号。请配置环境变量 YYB_SERVER，每行一个账号，格式：\n"
+            "未读取到有效账号。请配置环境变量 YYB_SERVER_SZCYH，每行一个账号，格式：\n"
             "  YYB地址@账号ID      例：http://192.168.1.10:8000@1\n"
             "  多账号就是多行（第 2 个账号写 @2，以此类推）"
         )

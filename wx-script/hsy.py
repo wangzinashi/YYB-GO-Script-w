@@ -4,7 +4,7 @@
 # cron: 35 7,18 * * *
 #
 # 环境变量：
-#   YYB_SERVER   每行：地址@账号标识（例如 http://yyb-go:8000@1）
+#   YYB_SERVER_HSY   每行：地址@账号标识（例如 http://yyb-go:8000@1）
 #   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
 #   HSY_NOTIFY   0 关闭青龙通知；默认 1
 #
@@ -38,21 +38,21 @@ def key(*codes):
 
 def routes():
     values = []
-    for lineno, raw in enumerate(os.getenv("YYB_SERVER", "").splitlines(), 1):
+    for lineno, raw in enumerate(os.getenv("YYB_SERVER_HSY", "").splitlines(), 1):
         raw = raw.strip()
         if not raw:
             continue
         if "@" not in raw:
-            raise RuntimeError(f"YYB_SERVER 第 {lineno} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_HSY 第 {lineno} 行格式错误，应为 地址@账号标识")
         server, ref = raw.rsplit("@", 1)
         server, ref = server.strip().rstrip("/"), ref.strip()
         if not server or not ref:
-            raise RuntimeError(f"YYB_SERVER 第 {lineno} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_HSY 第 {lineno} 行格式错误，应为 地址@账号标识")
         if not server.startswith(("http://", "https://")):
             server = "http://" + server
         values.append((server, ref))
     if not values:
-        raise RuntimeError("未配置 YYB_SERVER（每行：地址@账号标识）")
+        raise RuntimeError("未配置 YYB_SERVER_HSY（每行：地址@账号标识）")
     return values
 
 

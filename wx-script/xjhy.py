@@ -10,12 +10,12 @@
 环境变量配置说明：
 ========================================
 必填：
-  YYB_SERVER      YYB-Go-Enhanced 地址@账号ref，多账号一行一个
+  YYB_SERVER_XJHY      YYB-Go-Enhanced 地址@账号ref，多账号一行一个
 
 选填：
   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
   WX_ID/WXIDXJ    只运行指定账号，格式：ref#备注，多账号换行或 & 分隔
-                  未配置时自动读取 YYB_SERVER 中的全部账号ref
+                  未配置时自动读取 YYB_SERVER_XJHY 中的全部账号ref
   WECHAT_SERVER   旧微信协议服务回退地址
                   默认：http://127.0.0.1:8011
   OCR_SERVER      滑块验证码识别服务地址（ddddocr）
@@ -210,7 +210,7 @@ class WxAdapter:
     def __init__(self, server_url=None):
         self.server_url = (server_url or DEFAULT_WECHAT_SERVER).rstrip("/")
         yyb_lines = (
-            os.environ.get("YYB_SERVER") or
+            os.environ.get("YYB_SERVER_XJHY") or
             os.environ.get("YINGYOGBAO_SERVER") or
             ""
         ).splitlines()
@@ -238,7 +238,7 @@ class WxAdapter:
                 log.warning(f"getCode获取失败，尝试牛子API: {e}")
 
         # 单文件运行时可能无法导入同目录 getCode.py，直接使用
-        # YYB_SERVER 中与当前 ref 对应的服务获取 wx.login code。
+        # YYB_SERVER_XJHY 中与当前 ref 对应的服务获取 wx.login code。
         if self._can_use_yyb(wxid):
             try:
                 result = self._yyb_call("getCode", wxid, appid)
@@ -264,7 +264,7 @@ class WxAdapter:
 
     def _configured_yyb_entries(self):
         entries = []
-        for line in (os.environ.get("YYB_SERVER") or "").splitlines():
+        for line in (os.environ.get("YYB_SERVER_XJHY") or "").splitlines():
             value = line.strip()
             if not value or "@" not in value:
                 continue
@@ -345,7 +345,7 @@ class WxAdapter:
         if api_key:
             headers["Authorization"] = api_key if " " in api_key else "Bearer " + api_key
         if not yyb_server:
-            raise RuntimeError("未配置 YYB_SERVER")
+            raise RuntimeError("未配置 YYB_SERVER_XJHY")
         body = {
             "ref": entry["ref"] if entry else self._yyb_resolve_ref(wxid),
             "app_id": appid,
@@ -1002,7 +1002,7 @@ def parse_accounts(raw):
     return accounts
 
 def parse_yyb_server_accounts(raw):
-    """从多行 YYB_SERVER（地址@ref）提取账号，保持原有顺序并去重。"""
+    """从多行 YYB_SERVER_XJHY（地址@ref）提取账号，保持原有顺序并去重。"""
     accounts = []
     seen = set()
     for line in (raw or "").splitlines():
@@ -1590,11 +1590,11 @@ if __name__ == "__main__":
 
     accounts = parse_accounts(WX_ID_RAW)
     if not accounts:
-        accounts = parse_yyb_server_accounts(os.getenv("YYB_SERVER", ""))
+        accounts = parse_yyb_server_accounts(os.getenv("YYB_SERVER_XJHY", ""))
         if accounts:
-            print("ℹ️ 未配置 WX_ID/WXIDXJ，已从 YYB_SERVER 读取 %d 个账号" % len(accounts))
+            print("ℹ️ 未配置 WX_ID/WXIDXJ，已从 YYB_SERVER_XJHY 读取 %d 个账号" % len(accounts))
     if not accounts:
-        print("❌ 未找到账号，请设置 WX_ID、WXIDXJ 或 YYB_SERVER")
+        print("❌ 未找到账号，请设置 WX_ID、WXIDXJ 或 YYB_SERVER_XJHY")
         sys.exit(1)
 
     CACHE_FILE = Path(__file__).parent / "xijiutoken.json"

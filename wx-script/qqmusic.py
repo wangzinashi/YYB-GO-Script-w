@@ -9,14 +9,14 @@ QQ音乐签到 v1.2.0（YYB-Go-Enhanced 直连版）
 
 配置说明：
 1. YYB-Go-Enhanced 账号（与你现有青龙配置一致）：
-   YYB_SERVER                                       必填，每行一个 地址@账号ref
+   YYB_SERVER_QQMUSIC                                       必填，每行一个 地址@账号ref
    - 青龙与 YYB-Go 同属 qinglong_default 网络时使用：yyb-go:8000@账号ref
    - 多账号一行一个；脚本会逐行选择对应服务地址取 code
    YYB_API_KEY / YYB_PROTOCOL_TOKEN               可选，YYB-Go-Enhanced 开启协议鉴权时填写，二选一
 
 2. 账号变量：
    WX_ID                                            可选，账号白名单
-   - 不填则使用 YYB_SERVER 中的全部账号
+   - 不填则使用 YYB_SERVER_QQMUSIC 中的全部账号
    - 多账号支持使用 &、英文逗号、中文逗号或换行分隔
    - 示例：wxid_a&wxid_b&wxid_c 或 wxid_a,wxid_b,wxid_c
 
@@ -90,19 +90,19 @@ ACCOUNT_SERVERS: Dict[str, str] = {}
 
 
 def load_accounts() -> List[str]:
-    """解析多行 YYB_SERVER=服务地址@账号ref，并应用可选 WX_ID 白名单。"""
+    """解析多行 YYB_SERVER_QQMUSIC=服务地址@账号ref，并应用可选 WX_ID 白名单。"""
     refs: List[str] = []
-    for line_no, raw in enumerate(os.getenv("YYB_SERVER", "").splitlines(), 1):
+    for line_no, raw in enumerate(os.getenv("YYB_SERVER_QQMUSIC", "").splitlines(), 1):
         item = raw.strip()
         if not item:
             continue
         if "@" not in item:
-            print(f"❌ YYB_SERVER 第 {line_no} 行缺少 @，已跳过")
+            print(f"❌ YYB_SERVER_QQMUSIC 第 {line_no} 行缺少 @，已跳过")
             continue
         server, ref = item.rsplit("@", 1)
         server, ref = server.strip().rstrip("/"), ref.strip()
         if not server or not ref:
-            print(f"❌ YYB_SERVER 第 {line_no} 行地址或账号ref为空，已跳过")
+            print(f"❌ YYB_SERVER_QQMUSIC 第 {line_no} 行地址或账号ref为空，已跳过")
             continue
         if not server.startswith(("http://", "https://")):
             server = "http://" + server
@@ -116,7 +116,7 @@ def load_accounts() -> List[str]:
         allowed = {x.strip() for x in re.split(r"[&,，\n]", raw_filter) if x.strip()}
         refs = [ref for ref in refs if ref in allowed]
     if refs:
-        print(f"✅ 已从 YYB_SERVER 载入 {len(refs)} 个账号")
+        print(f"✅ 已从 YYB_SERVER_QQMUSIC 载入 {len(refs)} 个账号")
     return refs
 
 PLUSPLUS_TOKEN = os.getenv("PLUSPLUS_TOKEN", "") or os.getenv("PUSH_PLUS_TOKEN", "")
@@ -2242,7 +2242,7 @@ def main() -> int:
             "lotteryMsg": "-",
             "redPacketMsg": "-",
             "balance": "-",
-            "error": "未读取到有效账号，请确认 YYB_SERVER 为多行 地址@账号ref 格式",
+            "error": "未读取到有效账号，请确认 YYB_SERVER_QQMUSIC 为多行 地址@账号ref 格式",
         })
         dispatch_notify(SCRIPT_TITLE, build_notify(GLOBAL_NOTIFY_BUFFERS))
         return 1

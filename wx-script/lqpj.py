@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # name: 漓泉啤酒生态营地
 # cron: 30 9 * * *
-# YYB-Go-Enhanced 适配说明：配置多行 YYB_SERVER=地址@账号标识；通知使用青龙 notify.py。
+# YYB-Go-Enhanced 适配说明：配置多行 YYB_SERVER_LQPJ=地址@账号标识；通知使用青龙 notify.py。
 # -*- coding: utf-8 -*-
 """
 name: 漓泉啤酒生态营地
@@ -26,8 +26,8 @@ cron: 30 9 * * *
 #            -> data.MemberCouponShopPointsVo.pointsNum   (仅用于上报余额)
 # 环境变量：
 #   自动完成拼图验证；依赖 requests、Pillow、numpy、pycryptodome（或 cryptography）
-#   YYB_SERVER      YYB-Go-Enhanced 路由，每行：地址@账号标识
-#   账号直接来自 YYB_SERVER；无需配置 WX_ID / lqpj
+#   YYB_SERVER_LQPJ      YYB-Go-Enhanced 路由，每行：地址@账号标识
+#   账号直接来自 YYB_SERVER_LQPJ；无需配置 WX_ID / lqpj
 #   YYB_API_KEY / YYB_PROTOCOL_TOKEN       启用协议鉴权时配置，二选一
 
 import json
@@ -44,21 +44,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # ===== YYB-Go-Enhanced + QingLong standalone adapter =====
 def _yyb_routes():
     routes = []
-    for number, line in enumerate(os.getenv("YYB_SERVER", "").splitlines(), 1):
+    for number, line in enumerate(os.getenv("YYB_SERVER_LQPJ", "").splitlines(), 1):
         line = line.strip()
         if not line:
             continue
         if "@" not in line:
-            raise RuntimeError(f"YYB_SERVER 第 {number} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_LQPJ 第 {number} 行格式错误，应为 地址@账号标识")
         server, ref = line.rsplit("@", 1)
         if not server.strip() or not ref.strip():
-            raise RuntimeError(f"YYB_SERVER 第 {number} 行格式错误，应为 地址@账号标识")
+            raise RuntimeError(f"YYB_SERVER_LQPJ 第 {number} 行格式错误，应为 地址@账号标识")
         server = server.strip().rstrip("/")
         if not server.lower().startswith(("http://", "https://")):
             server = "http://" + server
         routes.append({"server": server, "ref": ref.strip()})
     if not routes:
-        raise RuntimeError("未配置 YYB_SERVER（每行：地址@账号标识）")
+        raise RuntimeError("未配置 YYB_SERVER_LQPJ（每行：地址@账号标识）")
     return routes
 
 
@@ -80,7 +80,7 @@ def _yyb_route(identifier):
         return routes[int(wanted) - 1]
     if len(routes) == 1:
         return routes[0]
-    raise RuntimeError(f"YYB_SERVER 中找不到账号标识：{wanted or '(空)'}")
+    raise RuntimeError(f"YYB_SERVER_LQPJ 中找不到账号标识：{wanted or '(空)'}")
 
 
 def _yyb_call(endpoint, app_id, identifier):

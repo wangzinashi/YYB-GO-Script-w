@@ -4,13 +4,13 @@
 const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
-// ====================== YYB Go 账号（环境变量 YYB_SERVER = 地址@微信账号标识，多行） ======================
-const SERVERS = (process.env.YYB_SERVER || "")
+// ====================== YYB Go 账号（环境变量 YYB_SERVER_YSJF = 地址@微信账号标识，多行） ======================
+const SERVERS = (process.env.YYB_SERVER_YSJF || "")
     .split(/\r?\n/)
     .map(s => s.trim())
     .filter(Boolean);
 if (!SERVERS.length) {
-    console.error("未配置环境变量 YYB_SERVER，请设置后重试（格式：地址@微信账号标识，多行换行）");
+    console.error("未配置环境变量 YYB_SERVER_YSJF，请设置后重试（格式：地址@微信账号标识，多行换行）");
     process.exit(1);
 }
 function parseYybGoEntry(rawValue) {
@@ -18,7 +18,7 @@ function parseYybGoEntry(rawValue) {
     if (!value) return { server: "", ref: "" };
     const atIndex = value.indexOf("@");
     if (atIndex === -1) {
-        console.log("YYB_SERVER 格式应为 地址@微信账号标识，当前值: " + value);
+        console.log("YYB_SERVER_YSJF 格式应为 地址@微信账号标识，当前值: " + value);
         return { server: "", ref: "" };
     }
     let server = value.slice(0, atIndex).trim();

@@ -3,11 +3,11 @@
 /**
  * 海信爱家任务中心 - 青龙自动化脚本
  * 变量名：
- *   YYB_SERVER
+ *   YYB_SERVER_HXAJ
  *   YYB_API_KEY / YYB_PROTOCOL_TOKEN  可选，启用协议鉴权时配置
  *
  * 变量格式：
- *   YYB_SERVER=YYB-Go地址@微信账号标识
+ *   YYB_SERVER_HXAJ=YYB-Go地址@微信账号标识
  *   多账号一行一个，地址可写 yyb-go:8000 或完整 http(s) URL。
  *
  * 说明：
@@ -1000,7 +1000,7 @@ const CONSTS = {
 
 const CACHE_FILE = path.join(__dirname, 'hsaj_cache.json');
 
-const RAW_YYB_SERVER = String(process.env.YYB_SERVER || '').trim();
+const RAW_YYB_SERVER_HXAJ = String(process.env.YYB_SERVER_HXAJ || '').trim();
 const ONLY_TASK_CODES = toSet(process.env.hsaj_only_task_codes || '');
 const SKIP_TASK_CODES = toSet(process.env.hsaj_skip_task_codes || '');
 const DISABLE_TASK_USER_PHONE = /^(1|true|yes)$/i.test(
@@ -2809,13 +2809,13 @@ async function runOneAccount(acc, idx, total) {
 }
 
 async function main() {
-  if (!RAW_YYB_SERVER) {
-    throw new Error('未设置变量 YYB_SERVER');
+  if (!RAW_YYB_SERVER_HXAJ) {
+    throw new Error('未设置变量 YYB_SERVER_HXAJ');
   }
 
-  const yybEntries = parseYYBServer(RAW_YYB_SERVER);
+  const yybEntries = parseYYBServer(RAW_YYB_SERVER_HXAJ);
   if (!yybEntries.length) {
-    throw new Error('YYB_SERVER解析失败，请按“地址@微信账号标识”每行一个账号配置');
+    throw new Error('YYB_SERVER_HXAJ解析失败，请按“地址@微信账号标识”每行一个账号配置');
   }
 
   const cache = loadCache();

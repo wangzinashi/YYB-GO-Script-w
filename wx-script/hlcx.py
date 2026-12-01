@@ -9,7 +9,7 @@ cron: 35 9 * * *
 哈啰出行微信小程序每日签到与奖励金查询，基于 YYB-Go-Enhanced 自动取码登录。
 
 环境变量：
-  YYB_SERVER     必填，格式：YYB-Go-Enhanced 地址@微信账号标识；多账号每行一条
+  YYB_SERVER_HLCX     必填，格式：YYB-Go-Enhanced 地址@微信账号标识；多账号每行一条
   YYB_PROTOCOL_TOKEN / YYB_API_KEY    可选，二选一。YYB 开启取码鉴权时填写服务端令牌原文，未开启时留空。
   HL_DRY_RUN     可选，=1 时仅查询，不执行签到
   HL_ENABLE_SIGN 可选，默认 1；=0 时仅查询奖励金
@@ -205,7 +205,7 @@ class AccountTarget:
 
     @property
     def server(self) -> str:
-        return f"{self.endpoint}@{self.ref}" if self.endpoint and self.ref else "未配置 YYB_SERVER"
+        return f"{self.endpoint}@{self.ref}" if self.endpoint and self.ref else "未配置 YYB_SERVER_HLCX"
 
 
 def normalize_endpoint(value: str) -> str:
@@ -218,7 +218,7 @@ def normalize_endpoint(value: str) -> str:
 
 
 def load_accounts() -> List[AccountTarget]:
-    raw = os.getenv("YYB_SERVER", "").strip()
+    raw = os.getenv("YYB_SERVER_HLCX", "").strip()
     accounts: List[AccountTarget] = []
     if raw:
         for line in raw.splitlines():
@@ -235,7 +235,7 @@ def load_accounts() -> List[AccountTarget]:
             accounts.append(AccountTarget(endpoint=endpoint, ref=ref, index=len(accounts) + 1))
     if not accounts:
         raise RuntimeError(
-            "未读取到有效账号。请配置环境变量 YYB_SERVER，每行一个账号，格式：\n"
+            "未读取到有效账号。请配置环境变量 YYB_SERVER_HLCX，每行一个账号，格式：\n"
             "  YYB地址@账号ID      例：yyb-go:8000@1\n"
             "  多账号就是多行（第 2 个账号写 @2，以此类推）"
         )
